@@ -17,6 +17,9 @@
 # Libraries relied upon at runtime by extension DEX files
 -keep class okhttp3.** { *; }
 -keep class okio.** { *; }
+-keep class com.squareup.zstd.** { *; }
+-keepclassmembers class com.squareup.zstd.** { *; }
+-keep class org.brotli.** { *; }
 -keep class org.jsoup.** { *; }
 -keep class rx.** { *; }
 -keep class kotlinx.serialization.** { *; }
