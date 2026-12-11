@@ -50,6 +50,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -63,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.readerv1.app.core.data.SearchHistoryStore
@@ -452,6 +454,8 @@ private fun ExtensionReposDialog(
     var installedPkgs by remember { mutableStateOf(MihonExtensionLoader.getInAppInstalledPackages(context)) }
     var isSyncing by remember { mutableStateOf(false) }
     var installingPkg by remember { mutableStateOf<String?>(null) }
+    var dialogError by remember { mutableStateOf<String?>(null) }
+    var didModify by remember { mutableStateOf(false) }
 
     val filteredCatalog = remember(catalog, extFilter) {
         val list = if (extFilter.isBlank()) {
@@ -465,26 +469,38 @@ private fun ExtensionReposDialog(
         list.take(40)
     }
 
-    Dialog(onDismissRequest = onDismiss) {
+    val closeDialog = {
+        if (didModify) onReposUpdated() else onDismiss()
+    }
+
+    Dialog(
+        onDismissRequest = closeDialog,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.82f)
+                .padding(horizontal = 16.dp)
+                .fillMaxHeight(0.84f)
+                .clip(RoundedCornerShape(22.dp))
+                .background(Color(0xFA0B0B10))
                 .liquidGlass(shape = RoundedCornerShape(22.dp), glowElevation = 10.dp)
                 .padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
                 text = "Extension Repositories",
                 color = ReaderColors.GlowWhite,
-                fontSize = 16.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
             )
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Supports Mihon index.pb / index.min.json & sandboxed JSON repos.",
                 color = ReaderColors.MutedWhite,
                 fontSize = 11.sp,
             )
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             Box(
                 modifier = Modifier
@@ -508,6 +524,8 @@ private fun ExtensionReposDialog(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+
+            Spacer(modifier = Modifier.height(10.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -537,14 +555,18 @@ private fun ExtensionReposDialog(
                         .clickable(enabled = !isSyncing && repoUrl.isNotBlank()) {
                             scope.launch {
                                 isSyncing = true
+                                dialogError = null
                                 sourceManager.addRepoUrl(repoUrl)
                                     .onSuccess {
                                         repos = sourceManager.getRepoUrls()
                                         catalog = sourceManager.getMihonCatalog()
                                         repoUrl = ""
+                                        didModify = true
                                     }
                                     .onFailure { err ->
-                                        onError(err.message ?: "Failed to sync repository.")
+                                        val msg = err.message ?: "Failed to sync repository."
+                                        dialogError = msg
+                                        onError(msg)
                                     }
                                 isSyncing = false
                             }
@@ -561,50 +583,71 @@ private fun ExtensionReposDialog(
             }
 
             if (repos.isNotEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     repos.forEach { url ->
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.White.copy(alpha = 0.05f))
+                                .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Text(
                                 text = url,
                                 color = ReaderColors.SoftWhite,
-                                fontSize = 10.sp,
+                                fontSize = 11.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
                             )
-                            IconButton(
-                                onClick = {
-                                    sourceManager.removeRepoUrl(url)
-                                    repos = sourceManager.getRepoUrls()
-                                },
-                                modifier = Modifier.size(24.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.DeleteOutline,
-                                    contentDescription = "Remove repo",
-                                    tint = ReaderColors.MutedWhite,
-                                    modifier = Modifier.size(15.dp),
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteOutline,
+                                contentDescription = "Remove repo",
+                                tint = ReaderColors.MutedWhite,
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable {
+                                        sourceManager.removeRepoUrl(url)
+                                        repos = sourceManager.getRepoUrls()
+                                        catalog = sourceManager.getMihonCatalog()
+                                        didModify = true
+                                    }
+                                    .padding(2.dp),
+                            )
                         }
                     }
                 }
             }
 
+            dialogError?.let { errMsg ->
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "[ $errMsg ]",
+                    color = ReaderColors.OrvSystemBlueGlow,
+                    fontSize = 11.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(ReaderColors.OrvSystemBlue.copy(alpha = 0.2f))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+            }
+
             if (catalog.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(10.dp))
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .liquidGlass(shape = RoundedCornerShape(12.dp))
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
                 ) {
                     if (extFilter.isEmpty()) {
                         Text(
-                            text = "Filter ${catalog.size} extensions (e.g. Asura, MangaSee)...",
+                            text = "Filter ${catalog.size} extensions (e.g. Asura, Mangatown)...",
                             color = ReaderColors.MutedWhite,
                             fontSize = 12.sp,
                         )
@@ -619,16 +662,22 @@ private fun ExtensionReposDialog(
                     )
                 }
 
+                Spacer(modifier = Modifier.height(10.dp))
+
                 LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clipToBounds(),
+                    contentPadding = PaddingValues(vertical = 2.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(filteredCatalog, key = { it.pkg }) { ext: MihonRemoteExtension ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .liquidGlass(shape = RoundedCornerShape(12.dp))
-                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
@@ -656,15 +705,20 @@ private fun ExtensionReposDialog(
                                         if (isInstalled) {
                                             MihonExtensionLoader.uninstallInApp(context, ext.pkg)
                                             installedPkgs = MihonExtensionLoader.getInAppInstalledPackages(context)
+                                            didModify = true
                                         } else {
                                             scope.launch {
                                                 installingPkg = ext.pkg
+                                                dialogError = null
                                                 MihonExtensionLoader.installInApp(context, ext)
                                                     .onSuccess {
                                                         installedPkgs = MihonExtensionLoader.getInAppInstalledPackages(context)
+                                                        didModify = true
                                                     }
                                                     .onFailure { err ->
-                                                        onError(err.message ?: "Failed to load extension.")
+                                                        val msg = err.message ?: "Failed to load extension."
+                                                        dialogError = msg
+                                                        onError(msg)
                                                     }
                                                 installingPkg = null
                                             }
@@ -690,19 +744,26 @@ private fun ExtensionReposDialog(
                 Spacer(modifier = Modifier.weight(1f))
             }
 
+            Spacer(modifier = Modifier.height(10.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                Text(
-                    text = "Done",
-                    color = ReaderColors.GlowWhite,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
+                Box(
                     modifier = Modifier
-                        .clickable { onReposUpdated() }
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                )
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.12f))
+                        .clickable { closeDialog() }
+                        .padding(horizontal = 18.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        text = "Done",
+                        color = ReaderColors.GlowWhite,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
     }
