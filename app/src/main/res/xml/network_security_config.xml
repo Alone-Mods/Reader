@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Built-in APIs and the updater enforce HTTPS; legacy Mihon extension CDNs may require HTTP fallback -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

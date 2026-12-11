@@ -1,0 +1,52 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Kept strictly inside Android 12+ 66dp circular safe zone (24..84) -->
+    <!-- Outer rotated diamond frame -->
+    <path
+        android:pathData="M54,26 L82,54 L54,82 L26,54 Z"
+        android:strokeWidth="1.6"
+        android:strokeColor="#FFFFFFFF"
+        android:fillColor="#00000000" />
+
+    <!-- Inner rotated diamond frame -->
+    <path
+        android:pathData="M54,31 L77,54 L54,77 L31,54 Z"
+        android:strokeWidth="0.9"
+        android:strokeColor="#80FFFFFF"
+        android:fillColor="#00000000" />
+
+    <!-- Cardinal star accents -->
+    <path
+        android:pathData="M54,22 L55.8,26 L54,30 L52.2,26 Z"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M54,78 L55.8,82 L54,86 L52.2,82 Z"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M22,54 L26,52.2 L30,54 L26,55.8 Z"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M78,54 L82,52.2 L86,54 L82,55.8 Z"
+        android:fillColor="#FFFFFFFF" />
+
+    <!-- Subtle crossed lines -->
+    <path
+        android:pathData="M37,37 L71,71 M71,37 L37,71"
+        android:strokeWidth="0.9"
+        android:strokeColor="#55FFFFFF" />
+
+    <!-- Center glowing reader slab (tilted) -->
+    <path
+        android:pathData="M48,43 L59,40.8 L62,64.5 L51,66.7 Z"
+        android:fillColor="#FFFFFFFF" />
+    <path
+        android:pathData="M49.6,45.2 L57.5,43.6 L60,62.3 L52.1,63.9 Z"
+        android:fillColor="#FF050508" />
+    <path
+        android:pathData="M51,46.8 L56.3,45.7 L58.4,60.7 L53.1,61.8 Z"
+        android:fillColor="#FFFFFFFF" />
+</vector>
