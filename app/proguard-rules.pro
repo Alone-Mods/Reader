@@ -8,14 +8,11 @@
 -keep class uy.kohesive.injekt.** { *; }
 -keepclassmembers class uy.kohesive.injekt.** { *; }
 
-# Keep Kotlin stdlib, coroutines, and reflection delegates used by extensions (e.g. headers$delegate)
--keep class kotlin.Metadata { *; }
--keep class kotlin.jvm.** { *; }
--keep class kotlin.coroutines.** { *; }
--keepclassmembers class kotlin.coroutines.** { *; }
--keep class kotlin.coroutines.jvm.internal.** { *; }
--keepclassmembers class kotlin.coroutines.jvm.internal.** { *; }
+# Keep Kotlin stdlib, coroutines, and reflection delegates used at runtime by dynamic extensions
+-keep class kotlin.** { *; }
+-keepclassmembers class kotlin.** { *; }
 -keep class kotlinx.coroutines.** { *; }
+-keepclassmembers class kotlinx.coroutines.** { *; }
 
 # Libraries relied upon at runtime by extension DEX files
 -keep class okhttp3.** { *; }
