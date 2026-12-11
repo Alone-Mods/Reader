@@ -1,4 +1,5 @@
 # Keep rules for READERv1 & dynamically loaded Mihon/Keiyoushi extensions
+-repackageclasses 'com.readerv1.r8'
 -keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
 
 # Tachiyomi / Mihon extension contract & Injekt bindings
@@ -11,6 +12,9 @@
 -keep class kotlin.Metadata { *; }
 -keep class kotlin.jvm.** { *; }
 -keep class kotlin.coroutines.** { *; }
+-keepclassmembers class kotlin.coroutines.** { *; }
+-keep class kotlin.coroutines.jvm.internal.** { *; }
+-keepclassmembers class kotlin.coroutines.jvm.internal.** { *; }
 -keep class kotlinx.coroutines.** { *; }
 
 # Libraries relied upon at runtime by extension DEX files

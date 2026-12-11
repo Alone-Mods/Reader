@@ -14,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 object SecureHttpClient {
+    private const val APP_USER_AGENT = "READERv1/0.1 (Android)"
     private const val DEFAULT_USER_AGENT =
         "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
     private const val BROWSER_ACCEPT =
@@ -54,7 +55,11 @@ object SecureHttpClient {
             }
         }
 
-        if (req.header("User-Agent") == null) {
+        // MangaDex edge returns a browser JS verification page to spoofed Chrome UAs without browser cookies,
+        // whereas it serves direct images/JSON cleanly to honest reader User-Agents.
+        if (host.contains("mangadex")) {
+            builder.header("User-Agent", APP_USER_AGENT)
+        } else if (req.header("User-Agent") == null) {
             builder.header("User-Agent", DEFAULT_USER_AGENT)
         }
         if (req.header("Accept") == null) {
